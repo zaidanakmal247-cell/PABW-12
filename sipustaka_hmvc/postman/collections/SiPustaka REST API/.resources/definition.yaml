@@ -1,0 +1,10 @@
+$kind: collection
+description: Run requests in order. Select JPG/PNG files for valid and oversized cover requests, and a PDF for the invalid-format request.
+variables:
+  base_url: http://127.0.0.1:8000
+  token: ""
+  token2: ""
+  book_id: ""
+  loan_id: ""
+  email: ""
+  email2: ""

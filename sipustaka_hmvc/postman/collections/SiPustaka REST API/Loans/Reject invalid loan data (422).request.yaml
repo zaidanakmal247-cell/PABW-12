@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/loans"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "book_id": 999999,
+      "tanggal_pinjam": "2025-01-15",
+      "status": "Status salah"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Invalid loan rejected (422)', function () { pm.response.to.have.status(422); });
+    language: text/javascript
+order: 1000

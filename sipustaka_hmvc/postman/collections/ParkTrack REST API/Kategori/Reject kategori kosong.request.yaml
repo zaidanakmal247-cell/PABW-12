@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/api/kategori"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token_petugas}}
+body:
+  type: json
+  content: |-
+    {
+      "nama_kategori": "",
+      "deskripsi": ""
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Validasi kategori (422)', function () { pm.response.to.have.status(422); });
+    language: text/javascript
+order: 3000

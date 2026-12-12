@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/api/books"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "judul": "Buku API",
+      "penulis": "Penulis",
+      "penerbit": "Penerbit Kampus",
+      "tahun_terbit": 2025,
+      "stok": 5
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Created (201)', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('book_id', pm.response.json().data.id);
+    language: text/javascript
+order: 2000

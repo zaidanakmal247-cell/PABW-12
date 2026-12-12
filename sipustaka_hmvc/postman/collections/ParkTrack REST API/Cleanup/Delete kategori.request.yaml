@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/kategori/{{kategori_id}}"
+method: DELETE
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token_petugas}}
+order: 1000

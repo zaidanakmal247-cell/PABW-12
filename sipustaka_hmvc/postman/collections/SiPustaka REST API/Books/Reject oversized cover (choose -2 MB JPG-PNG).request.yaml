@@ -1,0 +1,37 @@
+$kind: http-request
+name: Reject oversized cover (choose >2 MB JPG/PNG)
+url: "{{base_url}}/api/books/{{book_id}}"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: formdata
+  content:
+    - type: text
+      key: judul
+      value: Buku API Diperbarui
+    - type: text
+      key: penulis
+      value: Penulis
+    - type: text
+      key: penerbit
+      value: Penerbit Kampus
+    - type: text
+      key: tahun_terbit
+      value: "2025"
+    - type: text
+      key: stok
+      value: "6"
+    - type: file
+      key: cover
+      src:
+        - ""
+    - type: text
+      key: _method
+      value: PUT
+scripts:
+  - type: afterResponse
+    code: pm.test('Oversized file rejected (422)', function () { pm.response.to.have.status(422); });
+    language: text/javascript
+order: 8000

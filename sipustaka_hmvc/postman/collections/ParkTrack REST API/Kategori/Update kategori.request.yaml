@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/api/kategori/{{kategori_id}}"
+method: PUT
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token_petugas}}
+body:
+  type: json
+  content: |-
+    {
+      "nama_kategori": "Mobil API Updated",
+      "deskripsi": "Diperbarui"
+    }
+order: 5000

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}/api/reservasi/{{reservasi_id}}"
+method: PUT
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token2}}
+body:
+  type: json
+  content: |-
+    {
+      "kategori_id": {{kategori_id}},
+      "nama_pengguna": "Tidak Sah",
+      "nomor_plat": "B 0000",
+      "tanggal_reservasi": "2026-12-12",
+      "durasi_jam": 1
+    }
+order: 5000

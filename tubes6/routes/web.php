@@ -22,3 +22,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/denda', [ParkController::class, 'denda'])->name('denda.index');
 });
+
+Route::get('/react', function () {
+    return view('react-app');
+})->name('react.app');

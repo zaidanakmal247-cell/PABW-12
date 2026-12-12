@@ -16,7 +16,34 @@ Fitur dibagi ke dalam dua modul mandiri di `Modules/`, masing-masing dengan mode
 
 Reservasi mendukung unggahan STNK JPG, PNG, atau PDF hingga 4 MB. Berkas disimpan di `storage/app/private` dan dibuka kembali melalui endpoint yang tetap dilindungi login. Data contoh menyediakan enam kategori dan sepuluh reservasi agar modul dapat langsung didemonstrasikan.
 
+## REST API
+
+ParkTrack juga menyediakan REST API untuk dua tabel yang saling berelasi, yaitu `kategori` dan `reservasi`.
+
+- `POST /api/register` dan `POST /api/login` menghasilkan bearer token.
+- `POST /api/logout` mencabut token bearer saat ini.
+- `GET /api/kategori` dan `GET /api/kategori/{id}` dapat dibuka tanpa login.
+- CRUD kategori dan reservasi dilindungi bearer token. CRUD kategori hanya boleh dilakukan `petugas`.
+- Pengguna hanya dapat mengubah dan menghapus reservasi miliknya sendiri; `petugas` dapat melihat seluruh reservasi dan mengubah status/denda.
+- Unggahan STNK menggunakan field `file_stnk`, `multipart/form-data`, format JPG/JPEG/PNG/PDF, maksimum 4096 KB.
+- Endpoint `GET /api/reservasi/{id}/stnk` membuka STNK milik pemilik atau petugas.
+
+Jalankan pengujian API dengan:
+
+```powershell
+php artisan test --filter=ParkTrackApiTest
+```
+
 Untuk pengujian/manual demo, jalankan `php artisan migrate --seed`. Akun demo user dan petugas tersedia di tabel berikut.
+
+### Aplikasi React REST API
+
+SPA React tersedia di `/react` dengan dua halaman terproteksi:
+
+- `#/reservasi` — daftar dan CRUD reservasi beserta unggahan STNK.
+- `#/kategori` — CRUD kategori, hanya untuk pengguna dengan role `petugas`.
+
+Token diperoleh dari `/api/login` atau `/api/register`, disimpan di `localStorage`, dan dikirim sebagai `Authorization: Bearer <token>` pada seluruh permintaan CRUD yang dilindungi.
 
 ## Akun dummy
 

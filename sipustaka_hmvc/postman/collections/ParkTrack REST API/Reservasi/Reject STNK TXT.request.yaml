@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}/api/reservasi"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: formdata
+  content:
+    - type: text
+      key: kategori_id
+      value: "{{kategori_id}}"
+    - type: text
+      key: nama_pengguna
+      value: Pengguna PDF
+    - type: text
+      key: nomor_plat
+      value: B 4567
+    - type: text
+      key: tanggal_reservasi
+      value: 2026-12-12
+    - type: text
+      key: durasi_jam
+      value: "1"
+    - type: file
+      key: file_stnk
+      src:
+        - ""
+order: 3000

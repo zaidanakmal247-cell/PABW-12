@@ -1,0 +1,11 @@
+$kind: collection
+description: Koleksi pengujian REST API ParkTrack menggunakan tabel kategori dan reservasi.
+variables:
+  base_url: http://127.0.0.1:8000
+  token: ""
+  token2: ""
+  token_petugas: ""
+  kategori_id: ""
+  reservasi_id: ""
+  email: ""
+  email2: ""

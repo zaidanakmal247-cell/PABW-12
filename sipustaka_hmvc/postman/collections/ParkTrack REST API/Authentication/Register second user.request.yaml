@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/api/register"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Pengguna Kedua",
+      "email": "{{email2}}",
+      "password": "password-123",
+      "password_confirmation": "password-123"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set('email2', 'member2-' + Date.now() + '@example.test');
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Register pengguna kedua (201)', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('token2', pm.response.json().data.token);
+    language: text/javascript
+order: 3000

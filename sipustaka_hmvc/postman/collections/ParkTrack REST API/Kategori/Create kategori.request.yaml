@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/kategori"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token_petugas}}
+body:
+  type: json
+  content: |-
+    {
+      "nama_kategori": "Mobil API",
+      "deskripsi": "Kategori mobil untuk pengujian API"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Kategori dibuat (201)', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('kategori_id', pm.response.json().data.id);
+    language: text/javascript
+order: 2000

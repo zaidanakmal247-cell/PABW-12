@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/api/books"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "judul": "Buku Uji",
+      "penulis": "Penulis",
+      "penerbit": "Penerbit",
+      "tahun_terbit": 2025,
+      "stok": "banyak"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Validation error (422)', function () { pm.response.to.have.status(422); });
+    language: text/javascript
+order: 3000

@@ -1,0 +1,234 @@
+{
+  "info": {
+    "name": "ParkTrack REST API",
+    "description": "Koleksi pengujian REST API ParkTrack menggunakan tabel kategori dan reservasi.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "token", "value": "" },
+    { "key": "token2", "value": "" },
+    { "key": "token_petugas", "value": "" },
+    { "key": "kategori_id", "value": "" },
+    { "key": "reservasi_id", "value": "" },
+    { "key": "email", "value": "" },
+    { "key": "email2", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register user",
+          "event": [{
+            "listen": "prerequest",
+            "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('email', 'member-' + Date.now() + '@example.test');"] }
+          }, {
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Register berhasil (201)', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('token', pm.response.json().data.token);"
+            ] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Pengguna ParkTrack\",\n  \"email\": \"{{email}}\",\n  \"password\": \"password-123\",\n  \"password_confirmation\": \"password-123\",\n  \"role\": \"petugas\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/api/register"
+          }
+        },
+        {
+          "name": "Login user",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Login berhasil (200)', function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set('token', pm.response.json().data.token);"
+            ] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"password-123\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/api/login"
+          }
+        },
+        {
+          "name": "Register second user",
+          "event": [{
+            "listen": "prerequest",
+            "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('email2', 'member2-' + Date.now() + '@example.test');"] }
+          }, {
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Register pengguna kedua (201)', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('token2', pm.response.json().data.token);"
+            ] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Pengguna Kedua\",\n  \"email\": \"{{email2}}\",\n  \"password\": \"password-123\",\n  \"password_confirmation\": \"password-123\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/api/register"
+          }
+        },
+        {
+          "name": "Login akun petugas",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Login petugas berhasil (200)', function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set('token_petugas', pm.response.json().data.token);"
+            ] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"petugas@parktrack.test\",\n  \"password\": \"password\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/api/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kategori",
+      "item": [
+        {
+          "name": "List kategori public",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/api/kategori" }
+        },
+        {
+          "name": "Create kategori",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Kategori dibuat (201)', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('kategori_id', pm.response.json().data.id);"
+            ] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_petugas}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nama_kategori\": \"Mobil API\",\n  \"deskripsi\": \"Kategori mobil untuk pengujian API\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/api/kategori"
+          }
+        },
+        {
+          "name": "Reject kategori kosong",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Validasi kategori (422)', function () { pm.response.to.have.status(422); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_petugas}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nama_kategori\": \"\",\n  \"deskripsi\": \"\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/api/kategori"
+          }
+        },
+        {
+          "name": "Get kategori",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/api/kategori/{{kategori_id}}" }
+        },
+        {
+          "name": "Update kategori",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_petugas}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nama_kategori\": \"Mobil API Updated\",\n  \"deskripsi\": \"Diperbarui\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/api/kategori/{{kategori_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservasi",
+      "item": [
+        {
+          "name": "Reject reservasi tidak valid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"kategori_id\": 999999,\n  \"nama_pengguna\": \"\",\n  \"nomor_plat\": \"\",\n  \"tanggal_reservasi\": \"bukan-tanggal\",\n  \"durasi_jam\": 0\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/api/reservasi"
+          }
+        },
+        {
+          "name": "Create reservasi valid with STNK",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Reservasi dibuat (201)', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('reservasi_id', pm.response.json().data.id);"
+            ] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "kategori_id", "value": "{{kategori_id}}", "type": "text" },
+                { "key": "nama_pengguna", "value": "Pemilik Kendaraan", "type": "text" },
+                { "key": "nomor_plat", "value": "B 1234 XYZ", "type": "text" },
+                { "key": "tanggal_reservasi", "value": "2026-12-12", "type": "text" },
+                { "key": "durasi_jam", "value": "2", "type": "text" },
+                { "key": "file_stnk", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{base_url}}/api/reservasi"
+          }
+        },
+        {
+          "name": "Reject STNK TXT",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "kategori_id", "value": "{{kategori_id}}", "type": "text" },
+                { "key": "nama_pengguna", "value": "Pengguna PDF", "type": "text" },
+                { "key": "nomor_plat", "value": "B 4567", "type": "text" },
+                { "key": "tanggal_reservasi", "value": "2026-12-12", "type": "text" },
+                { "key": "durasi_jam", "value": "1", "type": "text" },
+                { "key": "file_stnk", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{base_url}}/api/reservasi"
+          }
+        },
+        {
+          "name": "Open STNK",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/api/reservasi/{{reservasi_id}}/stnk" }
+        },
+        {
+          "name": "Update by other user (403)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token2}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"kategori_id\": {{kategori_id}},\n  \"nama_pengguna\": \"Tidak Sah\",\n  \"nomor_plat\": \"B 0000\",\n  \"tanggal_reservasi\": \"2026-12-12\",\n  \"durasi_jam\": 1\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/api/reservasi/{{reservasi_id}}"
+          }
+        },
+        {
+          "name": "Delete own reservasi",
+          "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/api/reservasi/{{reservasi_id}}" }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
+        {
+          "name": "Delete kategori",
+          "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_petugas}}" }], "url": "{{base_url}}/api/kategori/{{kategori_id}}" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/api/logout" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/reservasi/{{reservasi_id}}/stnk"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+order: 4000

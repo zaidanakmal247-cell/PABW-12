@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/loans/{{loan_id}}"
+method: PUT
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "book_id": "{{book_id}}",
+      "tanggal_pinjam": "2025-01-15",
+      "tanggal_kembali": "2025-01-16",
+      "status": "Dikembalikan"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Owner update succeeds (200)', function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 7000

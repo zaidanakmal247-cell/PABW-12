@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/api/login"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "petugas@parktrack.test",
+      "password": "password"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Login petugas berhasil (200)', function () { pm.response.to.have.status(200); });
+      pm.collectionVariables.set('token_petugas', pm.response.json().data.token);
+    language: text/javascript
+order: 4000

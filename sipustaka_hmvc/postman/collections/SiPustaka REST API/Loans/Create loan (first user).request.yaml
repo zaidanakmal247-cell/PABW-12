@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{base_url}}/api/loans"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "book_id": "{{book_id}}",
+      "tanggal_pinjam": "2025-01-15",
+      "tanggal_kembali": null,
+      "status": "Dipinjam"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Loan created (201)', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('loan_id', pm.response.json().data.id);
+    language: text/javascript
+order: 2000

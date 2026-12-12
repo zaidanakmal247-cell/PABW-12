@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{base_url}}/api/reservasi"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: formdata
+  content:
+    - type: text
+      key: kategori_id
+      value: "{{kategori_id}}"
+    - type: text
+      key: nama_pengguna
+      value: Pemilik Kendaraan
+    - type: text
+      key: nomor_plat
+      value: B 1234 XYZ
+    - type: text
+      key: tanggal_reservasi
+      value: 2026-12-12
+    - type: text
+      key: durasi_jam
+      value: "2"
+    - type: file
+      key: file_stnk
+      src:
+        - ""
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Reservasi dibuat (201)', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('reservasi_id', pm.response.json().data.id);
+    language: text/javascript
+order: 2000
